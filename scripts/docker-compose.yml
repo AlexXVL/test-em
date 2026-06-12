@@ -1,0 +1,43 @@
+name: em-test-app
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: scripts/Dockerfile
+    ports:
+      - "8080:${APP_PORT:-3000}"
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+    volumes:
+      - ../:/app
+    command: >
+      sh -c "air"
+    depends_on:
+      - db
+    networks:
+      - default-network
+
+  db:
+    image: postgres:16
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    env_file:
+      - ../.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - default-network
+
+volumes:
+  postgres_data:
+
+networks:
+  default-network:
+    driver: bridge
