@@ -86,8 +86,6 @@ func (h *Handler) GetByUuid(c fiber.Ctx) error {
 func (h *Handler) Create(c fiber.Ctx) error {
 	req := c.Locals("validatedBody").(*CreateRequest)
 
-	req.UserUuid = uuid.New()
-
 	d, err := time.Parse("2006-01", req.StartDateRaw)
 	req.StartDate = d
 

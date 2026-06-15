@@ -20,7 +20,7 @@ type Subscription struct {
 type CreateRequest struct {
 	ServiceName  string    `json:"service_name" validate:"required" example:"YD"`
 	Price        uint32    `json:"price" validate:"required,gt=0" example:"999"`
-	UserUuid     uuid.UUID `json:"user_uuid" example:"db81e221-37e0-40fc-bf97-9ca175c3fac"`
+	UserUuid     uuid.UUID `json:"user_uuid" validate:"required" example:"db81e221-37e0-40fc-bf97-9ca175c3fac"`
 	StartDateRaw string    `json:"start_date" validate:"required,yearmonth" example:"2026-01"`
 	StartDate    time.Time `json:"-" swaggerignore:"true"`
 }
