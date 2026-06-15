@@ -59,14 +59,17 @@ func (h *Handler) Create(c fiber.Ctx) error {
 		})
 	}
 
-	startDate, err := time.Parse(time.DateOnly, req.StartDate)
+	req.UserUuid = uuid.New()
+
+	d, err := time.Parse(time.DateOnly, req.StartDateRaw)
 	if err != nil {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
 			"error": "invalid start_date format, expected YYYY-MM-DD",
 		})
 	}
+	req.StartDate = d
 
-	subscription, err := h.service.Create(&req, startDate)
+	subscription, err := h.service.Create(&req)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": err.Error(),
@@ -94,19 +97,18 @@ func (h *Handler) Update(c fiber.Ctx) error {
 		})
 	}
 
-	var startDate *time.Time
-	if req.StartDate != nil {
-		sd, err := time.Parse("2006-01", *req.StartDate)
+	if req.StartDateRaw != nil {
+		d, err := time.Parse("2006-01", *req.StartDateRaw)
 		if err != nil {
 			return c.Status(http.StatusBadRequest).JSON(fiber.Map{
 				"error": "invalid start_date format, expected YYYY-MM-DD",
 			})
 		}
 
-		startDate = &sd
+		req.StartDate = &d
 	}
 
-	subscription, err := h.service.Update(subscriptionUuid, &req, startDate)
+	subscription, err := h.service.Update(subscriptionUuid, &req)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": err.Error(),

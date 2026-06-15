@@ -15,15 +15,15 @@ func NewService(repo *Repository) *Service {
 	return &Service{repo: repo}
 }
 
-func (s *Service) Create(req *CreateRequest, startDate time.Time) (*Subscription, error) {
+func (s *Service) Create(req *CreateRequest) (*Subscription, error) {
 	subscription := &Subscription{
 		ServiceName: req.ServiceName,
 		Price:       req.Price,
 		UserUuid:    req.UserUuid,
 		StartDate: YearMonth{
 			Time: time.Date(
-				startDate.Year(),
-				startDate.Month(),
+				req.StartDate.Year(),
+				req.StartDate.Month(),
 				1,
 				0,
 				0,
@@ -54,7 +54,7 @@ func (s *Service) GetByUuid(uuid uuid.UUID) (*Subscription, error) {
 	return subscription, nil
 }
 
-func (s *Service) Update(uuid uuid.UUID, req *UpdateRequest, startDate *time.Time) (*Subscription, error) {
+func (s *Service) Update(uuid uuid.UUID, req *UpdateRequest) (*Subscription, error) {
 	subscription, err := s.repo.GetByUuid(uuid)
 	if err != nil {
 		return nil, errors.New("subscription not found")
@@ -68,11 +68,11 @@ func (s *Service) Update(uuid uuid.UUID, req *UpdateRequest, startDate *time.Tim
 		subscription.Price = *req.Price
 	}
 
-	if startDate != nil {
+	if req.StartDate != nil {
 		subscription.StartDate = YearMonth{
 			Time: time.Date(
-				startDate.Year(),
-				startDate.Month(),
+				req.StartDate.Year(),
+				req.StartDate.Month(),
 				1,
 				0,
 				0,
