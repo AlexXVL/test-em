@@ -7,11 +7,20 @@ import (
 	"github.com/google/uuid"
 )
 
-type Service struct {
-	repo *Repository
+type ServiceInterface interface {
+	Create(req *CreateRequest) (*Subscription, error)
+	GetAll() ([]Subscription, error)
+	GetByUuid(uuid uuid.UUID) (*Subscription, error)
+	Update(uuid uuid.UUID, req *UpdateRequest) (*Subscription, error)
+	Delete(uuid uuid.UUID) error
+	Cost(req *CostRequest) (*int64, error)
 }
 
-func NewService(repo *Repository) *Service {
+type Service struct {
+	repo RepositoryInterface
+}
+
+func NewService(repo RepositoryInterface) *Service {
 	return &Service{repo: repo}
 }
 
@@ -97,7 +106,7 @@ func (s *Service) Delete(uuid uuid.UUID) error {
 	return s.repo.Delete(uuid)
 }
 
-func (s *Service) Cost(req CostRequest) (*int64, error) {
+func (s *Service) Cost(req *CostRequest) (*int64, error) {
 	cost, err := s.repo.GetTotalCostByUserAndService(req)
 	if err != nil {
 		return nil, errors.New("subscription not found")

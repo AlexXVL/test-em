@@ -1,7 +1,7 @@
 package subscription
 
 import (
-	"log"
+	"errors"
 	"net/http"
 	"time"
 
@@ -9,11 +9,13 @@ import (
 	"github.com/google/uuid"
 )
 
+var ErrNotFound = errors.New("subscription not found")
+
 type Handler struct {
-	service *Service
+	service ServiceInterface
 }
 
-func NewHandler(service *Service) *Handler {
+func NewHandler(service ServiceInterface) *Handler {
 	return &Handler{service: service}
 }
 
@@ -44,32 +46,18 @@ func (h *Handler) GetByUuid(c fiber.Ctx) error {
 		})
 	}
 
-	log.Println(subscription)
 	return c.JSON(subscription)
 }
 
 func (h *Handler) Create(c fiber.Ctx) error {
-	var req CreateRequest
-
-	if err := c.Bind().Body(&req); err != nil {
-		log.Printf("bind error: %v", err)
-
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": err.Error(),
-		})
-	}
+	req := c.Locals("validatedBody").(*CreateRequest)
 
 	req.UserUuid = uuid.New()
 
-	d, err := time.Parse(time.DateOnly, req.StartDateRaw)
-	if err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid start_date format, expected YYYY-MM-DD",
-		})
-	}
+	d, err := time.Parse("2006-01", req.StartDateRaw)
 	req.StartDate = d
 
-	subscription, err := h.service.Create(&req)
+	subscription, err := h.service.Create(req)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": err.Error(),
@@ -89,26 +77,14 @@ func (h *Handler) Update(c fiber.Ctx) error {
 		})
 	}
 
-	var req UpdateRequest
-
-	if err := c.Bind().Body(&req); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": err.Error(),
-		})
-	}
+	req := c.Locals("validatedBody").(*UpdateRequest)
 
 	if req.StartDateRaw != nil {
-		d, err := time.Parse("2006-01", *req.StartDateRaw)
-		if err != nil {
-			return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-				"error": "invalid start_date format, expected YYYY-MM-DD",
-			})
-		}
-
+		d, _ := time.Parse("2006-01", *req.StartDateRaw)
 		req.StartDate = &d
 	}
 
-	subscription, err := h.service.Update(subscriptionUuid, &req)
+	subscription, err := h.service.Update(subscriptionUuid, req)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": err.Error(),
@@ -128,8 +104,16 @@ func (h *Handler) Delete(c fiber.Ctx) error {
 		})
 	}
 
-	if err := h.service.Delete(subscriptionUuid); err != nil {
-		return c.Status(http.StatusNotFound).JSON(fiber.Map{
+	err = h.service.Delete(subscriptionUuid)
+	if err != nil {
+		// Разделяем типы ошибок
+		if errors.Is(err, ErrNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"error": "subscription not found",
+			})
+		}
+		// Любая другая ошибка → 500
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": err.Error(),
 		})
 	}
@@ -138,37 +122,17 @@ func (h *Handler) Delete(c fiber.Ctx) error {
 }
 
 func (h *Handler) Cost(c fiber.Ctx) error {
-	var req CostRequest
-
-	if err := c.Bind().Body(&req); err != nil {
-		log.Printf("bind error: %v", err)
-
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": err.Error(),
-		})
-	}
+	req := c.Locals("validatedBody").(*CostRequest)
 
 	var startDate time.Time
 	if req.StartDate != nil {
-		d, err := time.Parse("2006-01", *req.StartDate)
-		if err != nil {
-			return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-				"error": "invalid start_date format, expected YYYY-MM-DD",
-			})
-		}
-
+		d, _ := time.Parse("2006-01", *req.StartDate)
 		startDate = d
 	}
 
 	var endDate time.Time
 	if req.EndDate != nil {
-		d, err := time.Parse("2006-01", *req.EndDate)
-		if err != nil {
-			return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-				"error": "invalid end_date format, expected YYYY-MM-DD",
-			})
-		}
-
+		d, _ := time.Parse("2006-01", *req.EndDate)
 		endDate = d
 	}
 

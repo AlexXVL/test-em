@@ -8,6 +8,15 @@ import (
 	"gorm.io/gorm"
 )
 
+type RepositoryInterface interface {
+	Create(subscription *Subscription) error
+	GetAll() ([]Subscription, error)
+	GetByUuid(uuid uuid.UUID) (*Subscription, error)
+	Update(subscription *Subscription) error
+	Delete(id uuid.UUID) error
+	GetTotalCostByUserAndService(req *CostRequest) (int64, error)
+}
+
 type Repository struct {
 	db *gorm.DB
 }
@@ -23,6 +32,7 @@ func (r *Repository) Create(subscription *Subscription) error {
 func (r *Repository) GetAll() ([]Subscription, error) {
 	var subscriptions []Subscription
 	err := r.db.Find(&subscriptions).Error
+
 	return subscriptions, err
 }
 
@@ -46,7 +56,7 @@ func (r *Repository) Delete(uuid uuid.UUID) error {
 }
 
 func (r *Repository) GetTotalCostByUserAndService(
-	req CostRequest,
+	req *CostRequest,
 ) (int64, error) {
 	var totalCost int64
 

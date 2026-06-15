@@ -3,6 +3,7 @@ package subscription
 import (
 	"database/sql/driver"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -16,6 +17,23 @@ func (ym YearMonth) MarshalJSON() ([]byte, error) {
 	}
 
 	return []byte(`"` + ym.Format("2006-01") + `"`), nil
+}
+
+func (ym *YearMonth) UnmarshalJSON(data []byte) error {
+	str := strings.Trim(string(data), `"`)
+
+	if str == "null" {
+		ym.Time = time.Time{}
+		return nil
+	}
+
+	parsedTime, err := time.Parse("2006-01", str)
+	if err != nil {
+		return fmt.Errorf("invalid year-month format '%s': %w", str, err)
+	}
+
+	ym.Time = parsedTime
+	return nil
 }
 
 func (ym YearMonth) Value() (driver.Value, error) {
