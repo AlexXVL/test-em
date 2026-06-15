@@ -34,6 +34,7 @@ definitions:
     - price
     - service_name
     - start_date
+    - user_uuid
     type: object
   subscription.Subscription:
     properties:

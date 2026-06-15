@@ -362,7 +362,8 @@ const docTemplate = `{
             "required": [
                 "price",
                 "service_name",
-                "start_date"
+                "start_date",
+                "user_uuid"
             ],
             "properties": {
                 "price": {
