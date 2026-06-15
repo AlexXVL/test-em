@@ -283,7 +283,6 @@ func TestHandler_CreateSuccess(t *testing.T) {
 
 	jsonData, _ := json.Marshal(testReq)
 
-	//Ожидаемый результат после парсинга даты
 	expectedDate := YearMonth{
 		Time: time.Date(
 			2025,

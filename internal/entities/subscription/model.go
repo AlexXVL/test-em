@@ -18,11 +18,11 @@ type Subscription struct {
 
 // CreateRequest — структура для создания подписки
 type CreateRequest struct {
-	ServiceName  string    `json:"service_name" validate:"required"`
-	Price        uint32    `json:"price" validate:"required,gt=0"`
-	UserUuid     uuid.UUID `json:"user_uuid"`
-	StartDateRaw string    `json:"start_date" validate:"required,yearmonth"`
-	StartDate    time.Time
+	ServiceName  string    `json:"service_name" validate:"required" example:"YD"`
+	Price        uint32    `json:"price" validate:"required,gt=0" example:"999"`
+	UserUuid     uuid.UUID `json:"user_uuid" example:"db81e221-37e0-40fc-bf97-9ca175c3fac"`
+	StartDateRaw string    `json:"start_date" validate:"required,yearmonth" example:"2026-01"`
+	StartDate    time.Time `json:"-" swaggerignore:"true"`
 }
 
 // UpdateRequest — структура для обновления подписки
@@ -31,7 +31,7 @@ type UpdateRequest struct {
 	Price        *uint32    `json:"price,omitempty" validate:"omitempty,gt=0"`
 	UserUuid     *uuid.UUID `json:"user_uuid,omitempty" validate:"omitempty,uuid"`
 	StartDateRaw *string    `json:"start_date,omitempty" validate:"omitempty,yearmonth"`
-	StartDate    *time.Time
+	StartDate    *time.Time `json:"-" swaggerignore:"true"`
 }
 
 type CostRequest struct {

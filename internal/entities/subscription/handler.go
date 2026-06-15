@@ -19,6 +19,16 @@ func NewHandler(service ServiceInterface) *Handler {
 	return &Handler{service: service}
 }
 
+// GetAll subscriptions
+//
+// @Summary Get all subscriptions
+// @Description Returns a list of all subscriptions
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Success 200 {array} Subscription
+// @Failure 500 {object} map[string]string
+// @Router /subscriptions [get]
 func (h *Handler) GetAll(c fiber.Ctx) error {
 	subscriptions, err := h.service.GetAll()
 
@@ -31,6 +41,18 @@ func (h *Handler) GetAll(c fiber.Ctx) error {
 	return c.JSON(subscriptions)
 }
 
+// GetByUuid Get subscription by UUID
+//
+// @Summary Get subscription by UUID
+// @Description Returns a subscription by its UUID
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param uuid path string true "Subscription UUID" Format(uuid) example(2eaaafaa-3103-4a84-b354-3525add9e227)
+// @Success 200 {object} Subscription
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Router /subscriptions/{uuid} [get]
 func (h *Handler) GetByUuid(c fiber.Ctx) error {
 	subscriptionUuid, err := uuid.Parse(c.Params("uuid"))
 	if err != nil {
@@ -49,6 +71,18 @@ func (h *Handler) GetByUuid(c fiber.Ctx) error {
 	return c.JSON(subscription)
 }
 
+// Create subscription
+//
+// @Summary Create subscription
+// @Description Creates a new subscription
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param request body CreateRequest true "Subscription data"
+// @Success 201 {object} Subscription
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /subscriptions [post]
 func (h *Handler) Create(c fiber.Ctx) error {
 	req := c.Locals("validatedBody").(*CreateRequest)
 
@@ -67,6 +101,20 @@ func (h *Handler) Create(c fiber.Ctx) error {
 	return c.Status(http.StatusCreated).JSON(subscription)
 }
 
+// Update subscription
+//
+// @Summary Update subscription
+// @Description Updates an existing subscription by UUID
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param uuid path string true "Subscription UUID" Format(uuid) example(2eaaafaa-3103-4a84-b354-3525add9e227)
+// @Param request body UpdateRequest true "Subscription data"
+// @Success 200 {object} Subscription
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /subscriptions/{uuid} [put]
 func (h *Handler) Update(c fiber.Ctx) error {
 	input := c.Params("uuid")
 
@@ -94,6 +142,19 @@ func (h *Handler) Update(c fiber.Ctx) error {
 	return c.Status(http.StatusOK).JSON(subscription)
 }
 
+// Delete subscription
+//
+// @Summary Delete subscription
+// @Description Deletes a subscription by UUID
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param uuid path string true "Subscription UUID" Format(uuid) example(2eaaafaa-3103-4a84-b354-3525add9e227)
+// @Success 204 "No Content"
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /subscriptions/{uuid} [delete]
 func (h *Handler) Delete(c fiber.Ctx) error {
 	input := c.Params("uuid")
 
@@ -121,6 +182,18 @@ func (h *Handler) Delete(c fiber.Ctx) error {
 	return c.SendStatus(http.StatusNoContent)
 }
 
+// Cost Calculate subscriptions cost
+//
+// @Summary Calculate subscriptions cost
+// @Description Calculates the total cost of subscriptions for a user within a specified period
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param request body CostRequest true "data for calculation"
+// @Success 200 {object} map[string]int64
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /subscriptions/cost [post]
 func (h *Handler) Cost(c fiber.Ctx) error {
 	req := c.Locals("validatedBody").(*CostRequest)
 

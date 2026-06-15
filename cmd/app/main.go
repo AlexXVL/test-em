@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "app/docs"
 	"app/internal/database"
 	"app/internal/routes"
 	"log"
@@ -8,9 +9,15 @@ import (
 
 	"app/internal/config"
 
+	"github.com/gofiber/contrib/v3/swagger"
 	"github.com/gofiber/fiber/v3"
 )
 
+// @title Subscription API
+// @version 0.1
+// @description REST API for subscriptions
+// @host localhost:8080
+// @BasePath /api
 func main() {
 	file, err := os.OpenFile("app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
 	if err != nil {
@@ -32,13 +39,11 @@ func main() {
 		log.Fatal(err)
 	}
 
-	//Инициализируем БД
 	db, err := database.InitDB(cfg.DatabaseURL)
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
 
-	// Создаём приложение Fiber
 	app := fiber.New(fiber.Config{
 		ErrorHandler: func(c fiber.Ctx, err error) error {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
@@ -47,15 +52,15 @@ func main() {
 		},
 	})
 
-	// Регистрируем маршруты
 	routes.SetupSubscriptionRoutes(app, db)
 
-	// Добавляем базовый маршрут для проверки
-	app.Get("/", func(c fiber.Ctx) error {
-		return c.SendString("Subscription API is running!")
-	})
+	app.Use(swagger.New(swagger.Config{
+		BasePath: "/",
+		FilePath: "./docs/swagger.json",
+		Path:     "swagger",
+		Title:    "Subscription API",
+	}))
 
-	// Запускаем сервер
 	log.Printf("Server starting on port %s", cfg.Port)
 	log.Fatal(app.Listen(":" + cfg.Port))
 }

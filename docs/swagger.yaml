@@ -1,0 +1,291 @@
+basePath: /api
+definitions:
+  subscription.CostRequest:
+    properties:
+      end_date:
+        type: string
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_uuid:
+        type: string
+    required:
+    - end_date
+    - service_name
+    - start_date
+    - user_uuid
+    type: object
+  subscription.CreateRequest:
+    properties:
+      price:
+        example: 999
+        type: integer
+      service_name:
+        example: YD
+        type: string
+      start_date:
+        example: 2026-01
+        type: string
+      user_uuid:
+        example: db81e221-37e0-40fc-bf97-9ca175c3fac
+        type: string
+    required:
+    - price
+    - service_name
+    - start_date
+    type: object
+  subscription.Subscription:
+    properties:
+      created_at:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        $ref: '#/definitions/subscription.YearMonth'
+      updated_at:
+        type: string
+      user_uuid:
+        type: string
+      uuid:
+        type: string
+    type: object
+  subscription.UpdateRequest:
+    properties:
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_uuid:
+        type: string
+    type: object
+  subscription.YearMonth:
+    properties:
+      time.Time:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API for subscriptions
+  title: Subscription API
+  version: "0.1"
+paths:
+  /subscriptions:
+    get:
+      consumes:
+      - application/json
+      description: Returns a list of all subscriptions
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/subscription.Subscription'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get all subscriptions
+      tags:
+      - subscriptions
+    post:
+      consumes:
+      - application/json
+      description: Creates a new subscription
+      parameters:
+      - description: Subscription data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/subscription.CreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/subscription.Subscription'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create subscription
+      tags:
+      - subscriptions
+  /subscriptions/{uuid}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes a subscription by UUID
+      parameters:
+      - description: Subscription UUID
+        example: 2eaaafaa-3103-4a84-b354-3525add9e227
+        format: uuid
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete subscription
+      tags:
+      - subscriptions
+    get:
+      consumes:
+      - application/json
+      description: Returns a subscription by its UUID
+      parameters:
+      - description: Subscription UUID
+        example: 2eaaafaa-3103-4a84-b354-3525add9e227
+        format: uuid
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/subscription.Subscription'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get subscription by UUID
+      tags:
+      - subscriptions
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing subscription by UUID
+      parameters:
+      - description: Subscription UUID
+        example: 2eaaafaa-3103-4a84-b354-3525add9e227
+        format: uuid
+        in: path
+        name: uuid
+        required: true
+        type: string
+      - description: Subscription data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/subscription.UpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/subscription.Subscription'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update subscription
+      tags:
+      - subscriptions
+  /subscriptions/cost:
+    post:
+      consumes:
+      - application/json
+      description: Calculates the total cost of subscriptions for a user within a
+        specified period
+      parameters:
+      - description: data for calculation
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/subscription.CostRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              format: int64
+              type: integer
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Calculate subscriptions cost
+      tags:
+      - subscriptions
+swagger: "2.0"
