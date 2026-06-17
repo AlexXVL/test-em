@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"app/internal/validation"
+	"fmt"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -12,13 +13,13 @@ func ValidateBody(factory func() interface{}) fiber.Handler {
 
 		if err := c.Bind().Body(req); err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-				"error": err.Error(),
+				"error": fmt.Sprintf("JSON parsing error: %v", err),
 			})
 		}
 
 		if err := validation.Validate.Struct(req); err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-				"error": err.Error(),
+				"error": fmt.Sprintf("Validation error: %v", err),
 			})
 		}
 
