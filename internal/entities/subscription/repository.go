@@ -1,8 +1,7 @@
 package subscription
 
 import (
-	"fmt"
-	"log"
+	"strings"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -14,7 +13,7 @@ type RepositoryInterface interface {
 	GetByUuid(uuid uuid.UUID) (*Subscription, error)
 	Update(subscription *Subscription) error
 	Delete(id uuid.UUID) error
-	GetTotalCostByUserAndService(req *CostRequest) (int64, error)
+	GetTotalCostByUserAndService(req CostRequest) (*[]CostResponse, error)
 }
 
 type Repository struct {
@@ -58,23 +57,70 @@ func (r *Repository) Delete(uuid uuid.UUID) error {
 }
 
 func (r *Repository) GetTotalCostByUserAndService(
-	req *CostRequest,
-) (int64, error) {
-	var totalCost int64
+	req CostRequest,
+) (*[]CostResponse, error) {
+	var result []CostResponse
 
-	sd := *req.StartDate + "-01"
-	ed := *req.EndDate + "-01"
+	req.StartDate = req.StartDate + "-01"
+	req.EndDate = req.EndDate + "-01"
 
-	log.Printf("userUUid: %s", *req.UserUuid)
-	err := r.db.Model(&Subscription{}).
-		Where("user_uuid = ? AND service_name = ? AND start_date BETWEEN ? AND ?",
-			*req.UserUuid, *req.ServiceName, sd, ed).
-		Select("COALESCE(SUM(price), 0)").
-		Scan(&totalCost).Error
+	query := `SELECT COALESCE(
+               SUM(
+                       s.price *
+                       (
+                           (
+                               EXTRACT(YEAR FROM ?::date) * 12 +
+                               EXTRACT(MONTH FROM ?::date)
+                               )
+                               -
+                           (
+                               EXTRACT(
+                                       YEAR FROM GREATEST(s.start_date, ?::date)
+                               ) * 12 +
+                               EXTRACT(
+                                       MONTH FROM GREATEST(s.start_date, ?::date)
+                               )
+                               )
+                               + 1
+                           )
+               ),
+               0
+       ) AS amount, user_uuid, service_name
+FROM subscriptions s
+WHERE s.start_date <= ?::date`
 
-	if err != nil {
-		return 0, fmt.Errorf("failed to calculate total cost: %w", err)
+	var whereClauses []string
+	var params []interface{}
+	params = append(params,
+		req.EndDate,
+		req.EndDate,
+		req.StartDate,
+		req.StartDate,
+		req.EndDate,
+	)
+
+	if req.UserUuid != uuid.Nil {
+		whereClauses = append(whereClauses, "s.user_uuid = ?::uuid")
+		params = append(params, req.UserUuid)
 	}
 
-	return totalCost, nil
+	if req.ServiceName != "" {
+		whereClauses = append(whereClauses, "s.service_name = ?::text")
+		params = append(params, req.ServiceName)
+	}
+
+	if len(whereClauses) > 0 {
+		query += " AND " + strings.Join(whereClauses, " AND ")
+	}
+
+	query += " GROUP BY user_uuid, service_name"
+
+	err := r.db.Raw(query, params...,
+	).Scan(&result).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &result, nil
 }

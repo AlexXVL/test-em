@@ -37,8 +37,14 @@ type UpdateRequest struct {
 }
 
 type CostRequest struct {
-	ServiceName *string    `json:"service_name" validate:"required"`
-	UserUuid    *uuid.UUID `json:"user_uuid" validate:"required,uuid"`
-	StartDate   *string    `json:"start_date" validate:"required,yearmonth"`
-	EndDate     *string    `json:"end_date" validate:"required,yearmonth"`
+	ServiceName string    `json:"service_name" gorm:"column:service_name"`
+	UserUuid    uuid.UUID `json:"user_uuid" validate:"uuid" gorm:"column:user_uuid"`
+	StartDate   string    `json:"start_date" validate:"required,yearmonth" gorm:"column:start_date"`
+	EndDate     string    `json:"end_date" validate:"required,yearmonth" gorm:"column:end_date"`
+}
+
+type CostResponse struct {
+	Amount      int32     `json:"amount"`
+	ServiceName string    `json:"service_name"`
+	UserUuid    uuid.UUID `json:"user_uuid"`
 }

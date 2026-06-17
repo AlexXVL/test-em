@@ -20,7 +20,8 @@ func SetupSubscriptionRoutes(app *fiber.App, db *gorm.DB) {
 	subscriptionGroup.Post("/",
 		middleware.ValidateBody(func() interface{} {
 			return &subscription.CreateRequest{}
-		}), handler.Create)
+		}),
+		handler.Create)
 	subscriptionGroup.Put("/:uuid",
 		middleware.ValidateBody(func() interface{} {
 			return &subscription.UpdateRequest{}
@@ -29,5 +30,6 @@ func SetupSubscriptionRoutes(app *fiber.App, db *gorm.DB) {
 	subscriptionGroup.Post("/cost",
 		middleware.ValidateBody(func() interface{} {
 			return &subscription.CostRequest{}
-		}), handler.Cost)
+		}),
+		handler.Cost)
 }

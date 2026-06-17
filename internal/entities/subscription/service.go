@@ -13,7 +13,7 @@ type ServiceInterface interface {
 	GetByUuid(uuid uuid.UUID) (*Subscription, error)
 	Update(uuid uuid.UUID, req *UpdateRequest) (*Subscription, error)
 	Delete(uuid uuid.UUID) error
-	Cost(req *CostRequest) (*int64, error)
+	Cost(req CostRequest) (*[]CostResponse, error)
 }
 
 type Service struct {
@@ -106,11 +106,11 @@ func (s *Service) Delete(uuid uuid.UUID) error {
 	return s.repo.Delete(uuid)
 }
 
-func (s *Service) Cost(req *CostRequest) (*int64, error) {
+func (s *Service) Cost(req CostRequest) (*[]CostResponse, error) {
 	cost, err := s.repo.GetTotalCostByUserAndService(req)
 	if err != nil {
 		return nil, errors.New("subscription not found")
 	}
 
-	return &cost, nil
+	return cost, nil
 }

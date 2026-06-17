@@ -196,33 +196,25 @@ func (h *Handler) Cost(c fiber.Ctx) error {
 	req := c.Locals("validatedBody").(*CostRequest)
 
 	var startDate time.Time
-	if req.StartDate != nil {
-		d, _ := time.Parse("2006-01", *req.StartDate)
-		startDate = d
-	}
+	d, _ := time.Parse("2006-01", req.StartDate)
+	startDate = d
 
 	var endDate time.Time
-	if req.EndDate != nil {
-		d, _ := time.Parse("2006-01", *req.EndDate)
-		endDate = d
-	}
+	d, _ = time.Parse("2006-01", req.EndDate)
+	endDate = d
 
-	if !startDate.Before(endDate) {
+	if startDate.After(endDate) {
 		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "start_date must be before end_date",
+			"error": "start_date must be before or equal end_date",
 		})
 	}
 
-	cost, err := h.service.Cost(req)
+	cost, err := h.service.Cost(*req)
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
 			"error": err.Error(),
 		})
 	}
 
-	return c.Status(http.StatusOK).JSON(fiber.Map{
-		"user_uuid":    &req.UserUuid,
-		"service_name": &req.ServiceName,
-		"amount":       *cost,
-	})
+	return c.Status(http.StatusOK).JSON(cost)
 }

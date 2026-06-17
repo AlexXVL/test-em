@@ -69,14 +69,14 @@ func (m *MockService) Delete(uuid uuid.UUID) error {
 	return args.Error(0)
 }
 
-func (m *MockService) Cost(req *CostRequest) (*int64, error) {
+func (m *MockService) Cost(req CostRequest) (*[]CostResponse, error) {
 	args := m.Called(req)
 
 	if args.Get(0) == nil {
 		return nil, args.Error(1)
 	}
 
-	return args.Get(0).(*int64), args.Error(1)
+	return args.Get(0).(*[]CostResponse), args.Error(1)
 }
 
 func TestHandler_GetAllSuccess(t *testing.T) {
@@ -556,25 +556,33 @@ func TestHandler_CostSuccess(t *testing.T) {
 		handler.Cost)
 
 	testReq := &CostRequest{
-		ServiceName: new("YD"),
-		UserUuid:    new(uuid.New()),
-		StartDate:   new("2025-01"),
-		EndDate:     new("2026-01"),
+		ServiceName: "YD",
+		UserUuid:    uuid.New(),
+		StartDate:   "2025-01",
+		EndDate:     "2026-01",
+	}
+
+	testResponse := []CostResponse{
+		{
+			Amount:      100,
+			ServiceName: testReq.ServiceName,
+			UserUuid:    testReq.UserUuid,
+		},
 	}
 
 	jsonData, _ := json.Marshal(testReq)
 
-	mockService.On("Cost", mock.MatchedBy(func(req *CostRequest) bool {
-		if req.ServiceName == nil || *req.ServiceName != "YD" {
+	mockService.On("Cost", mock.MatchedBy(func(req CostRequest) bool {
+		if req.ServiceName != "YD" {
 			return false
 		}
 
-		if req.StartDate == nil || *req.StartDate != "2025-01" {
+		if req.StartDate != "2025-01" {
 			return false
 		}
 
 		return true
-	})).Return(new(int64(100)), nil)
+	})).Return(&testResponse, nil)
 
 	req := httptest.NewRequest(
 		http.MethodPost,
@@ -606,20 +614,20 @@ func TestHandler_CostFailedWithEndDateBeforeStartDate(t *testing.T) {
 		handler.Cost)
 
 	testReq := &CostRequest{
-		ServiceName: new("YD"),
-		UserUuid:    new(uuid.New()),
-		StartDate:   new("2025-01"),
-		EndDate:     new("2022-01"),
+		ServiceName: "YD",
+		UserUuid:    uuid.New(),
+		StartDate:   "2025-01",
+		EndDate:     "2022-01",
 	}
 
 	jsonData, _ := json.Marshal(testReq)
 
 	mockService.On("Cost", mock.MatchedBy(func(req *CostRequest) bool {
-		if req.ServiceName == nil || *req.ServiceName != "YD" {
+		if req.ServiceName != "YD" {
 			return false
 		}
 
-		if req.StartDate == nil || *req.StartDate != "2025-01" {
+		if req.StartDate != "2025-01" {
 			return false
 		}
 
