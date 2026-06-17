@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -323,9 +322,9 @@ func TestHandler_CreateSuccess(t *testing.T) {
 	resp, err := app.Test(req)
 
 	assert.NoError(t, err)
-	body, err := io.ReadAll(resp.Body)
+	//body, err := io.ReadAll(resp.Body)
 	assert.NoError(t, err)
-	log.Printf("Response body: %s", string(body))
+	//log.Printf("Response body: %s", string(body))
 	assert.Equal(t, http.StatusCreated, resp.StatusCode)
 }
 
