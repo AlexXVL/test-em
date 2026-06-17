@@ -48,7 +48,9 @@ func (r *Repository) GetByUuid(uuid uuid.UUID) (*Subscription, error) {
 }
 
 func (r *Repository) Update(subscription *Subscription) error {
-	return r.db.Save(subscription).Error
+	return r.db.Model(subscription).
+		Select("*").
+		Updates(subscription).Error
 }
 
 func (r *Repository) Delete(uuid uuid.UUID) error {
