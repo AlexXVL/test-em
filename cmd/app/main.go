@@ -2,15 +2,19 @@ package main
 
 import (
 	_ "app/docs"
+	"app/internal/config"
 	"app/internal/database"
 	"app/internal/routes"
+	"context"
 	"log"
 	"os"
-
-	"app/internal/config"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/gofiber/contrib/v3/swagger"
 	"github.com/gofiber/fiber/v3"
+	"gorm.io/gorm"
 )
 
 // @title Subscription API
@@ -54,6 +58,8 @@ func main() {
 
 	routes.SetupSubscriptionRoutes(app, db)
 
+	setupGracefulShutdown(app, db)
+
 	app.Use(swagger.New(swagger.Config{
 		BasePath: "/",
 		FilePath: "./docs/swagger.json",
@@ -63,4 +69,32 @@ func main() {
 
 	log.Printf("Server starting on port %s", cfg.Port)
 	log.Fatal(app.Listen(":" + cfg.Port))
+}
+
+func setupGracefulShutdown(app *fiber.App, db *gorm.DB) {
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, syscall.SIGINT, syscall.SIGTERM)
+
+	go func() {
+		<-c
+		log.Println("Starting graceful shutdown...")
+
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+
+		if err := app.ShutdownWithContext(ctx); err != nil {
+			log.Printf("Server shutdown error: %v", err)
+		} else {
+			log.Println("Server stopped gracefully")
+		}
+
+		sqlDB, _ := db.DB()
+		if err := sqlDB.Close(); err != nil {
+			log.Printf("Database connection close error: %v", err)
+		} else {
+			log.Println("Database connection closed")
+		}
+
+		os.Exit(0)
+	}()
 }
