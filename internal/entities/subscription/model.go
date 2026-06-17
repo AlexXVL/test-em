@@ -4,16 +4,18 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type Subscription struct {
-	Uuid        uuid.UUID `json:"uuid" gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
-	ServiceName string    `json:"service_name"`
-	Price       uint32    `json:"price"`
-	UserUuid    uuid.UUID `json:"user_uuid"  gorm:"type:uuid"`
-	StartDate   YearMonth `json:"start_date" gorm:"type:date"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	Uuid        uuid.UUID      `json:"uuid" gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
+	ServiceName string         `json:"service_name"`
+	Price       uint32         `json:"price"`
+	UserUuid    uuid.UUID      `json:"user_uuid"  gorm:"type:uuid"`
+	StartDate   YearMonth      `json:"start_date" gorm:"type:date"`
+	CreatedAt   time.Time      `json:"created_at"`
+	UpdatedAt   time.Time      `json:"updated_at"`
+	DeletedAt   gorm.DeletedAt `gorm:"index"`
 }
 
 // CreateRequest — структура для создания подписки
