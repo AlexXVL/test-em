@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -16,6 +17,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"gorm.io/gorm"
 )
 
 type MockService struct {
@@ -279,6 +281,7 @@ func TestHandler_CreateSuccess(t *testing.T) {
 		ServiceName:  "YD",
 		Price:        100,
 		StartDateRaw: "2025-01",
+		UserUuid:     uuid.New(),
 	}
 
 	jsonData, _ := json.Marshal(testReq)
@@ -299,14 +302,14 @@ func TestHandler_CreateSuccess(t *testing.T) {
 		Uuid:        uuid.New(),
 		ServiceName: "YD",
 		Price:       100,
-		UserUuid:    uuid.New(), // UserUuid будет установлен в обработчике
+		UserUuid:    uuid.New(),
 		StartDate:   expectedDate,
 		CreatedAt:   time.Now(),
 		UpdatedAt:   time.Now(),
+		DeletedAt:   gorm.DeletedAt{},
 	}
 
 	mockService.On("Create", mock.MatchedBy(func(req *CreateRequest) bool {
-		// Проверяем, что дата была корректно распарсена
 		return true
 	})).Return(expectedSubscription, nil)
 
@@ -317,11 +320,12 @@ func TestHandler_CreateSuccess(t *testing.T) {
 	)
 	req.Header.Set("Content-Type", "application/json")
 
-	// Выполняем запрос через Fiber
 	resp, err := app.Test(req)
 
-	// Проверяем результаты
 	assert.NoError(t, err)
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+	log.Printf("Response body: %s", string(body))
 	assert.Equal(t, http.StatusCreated, resp.StatusCode)
 }
 
